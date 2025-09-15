@@ -3,6 +3,7 @@
 # Keep these folders:
 !.obsidian/plugins
 !.obsidian/snippets
+!.obsidian/helpers
 
 # But ignore everything in them:
 .obsidian/plugins/*

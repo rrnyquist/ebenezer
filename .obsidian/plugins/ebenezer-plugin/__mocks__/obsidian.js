@@ -1,6 +1,10 @@
 // __mocks__/obsidian.js
-function Plugin() {}
-function PluginSettingTab(app, plugin) { this.app = app; this.plugin = plugin; }
+class Plugin {
+  constructor(app, manifest) { this.app = app; this.manifest = manifest; }
+}
+class PluginSettingTab {
+  constructor(app, plugin) { this.app = app; this.plugin = plugin; }
+}
 function MarkdownView() { this.editor = { somethingSelected: () => false }; }
 function TFolder(name) { this.name = name; }
 

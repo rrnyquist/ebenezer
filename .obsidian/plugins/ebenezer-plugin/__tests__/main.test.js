@@ -1,8 +1,45 @@
 // __tests__/EbenezerPlugin.test.js
-jest.mock('obsidian');          // <-- tells Jest “use the manual mock”
+// Automatic mocking would replace the native constructors mapped in jest.config.js.
 const obsidian = require('obsidian');
 const path   = require('path');
 const EbenezerPlugin = require(path.resolve(__dirname, '../main.js'));
+
+describe('Plugin startup with native Obsidian classes', () => {
+  test('constructs the plugin and settings tab and registers commands', async () => {
+    const app = new obsidian.App()
+    const manifest = { id: 'ebenezer-plugin', name: 'Ebenezer Plugin' }
+    const plugin = new EbenezerPlugin(app, manifest)
+    plugin.loadData = jest.fn().mockResolvedValue({ defaultTranslation: 'BSB' })
+    plugin.addSettingTab = jest.fn()
+    plugin.addCommand = jest.fn()
+
+    await plugin.onload()
+
+    expect(plugin).toBeInstanceOf(obsidian.Plugin)
+    expect(plugin.app).toBe(app)
+    expect(plugin.manifest).toBe(manifest)
+    expect(plugin.settings.defaultTranslation).toBe('BSB')
+    const tab = plugin.addSettingTab.mock.calls[0][0]
+    expect(tab).toBeInstanceOf(obsidian.PluginSettingTab)
+    expect(tab.app).toBe(app)
+    expect(tab.plugin).toBe(plugin)
+    expect(plugin.addCommand.mock.calls.map(([command]) => command.id)).toEqual([
+      'toggle-citation', 'cycle-translation', 'cycle-translation-reverse'
+    ])
+  })
+
+  test('reports settings failures through the startup lifecycle', async () => {
+    const plugin = new EbenezerPlugin()
+    const error = new Error('Settings could not be read')
+    plugin.loadData = jest.fn().mockRejectedValue(error)
+    plugin.addSettingTab = jest.fn()
+    plugin.addCommand = jest.fn()
+
+    await expect(plugin.onload()).rejects.toBe(error)
+    expect(plugin.addSettingTab).not.toHaveBeenCalled()
+    expect(plugin.addCommand).not.toHaveBeenCalled()
+  })
+})
 
 describe('Convert numeral helper', () => {
   test('convert number to roman for 1-3', () => {

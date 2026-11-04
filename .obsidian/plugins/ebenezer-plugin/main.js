@@ -50,19 +50,18 @@ var EbenezerPlugin = /** @class */ (function (_super) {
     __extends(EbenezerPlugin, _super);
 
     function EbenezerPlugin() {
-        var _this = _super !== null && _super.apply(this, arguments) || this;
+        var _this = Reflect.construct(_super, arguments, EbenezerPlugin);
         // ensure settings always exists, even before loadSettings()
         _this.settings = Object.assign({}, DEFAULT_SETTINGS);
         return _this;
     }
 
-    EbenezerPlugin.prototype.onload = function () {
+    EbenezerPlugin.prototype.onload = async function () {
         var _this = this;
         console.log('Loading Citation Toggle plugin');
 
-        this.loadSettings().then(() => {
-            this.addSettingTab(new EbenezerPluginSettingTab(this.app, this));
-        });
+        await this.loadSettings();
+        this.addSettingTab(new EbenezerPluginSettingTab(this.app, this));
 
         this.addCommand({
             id: 'toggle-citation',
@@ -393,7 +392,7 @@ EbenezerPlugin.prototype.saveSettings = async function () {
 var EbenezerPluginSettingTab = /** @class */ (function (_super) {
     __extends(EbenezerPluginSettingTab, _super);
     function EbenezerPluginSettingTab(app, plugin) {
-        var _this = _super.call(this, app, plugin) || this;
+        var _this = Reflect.construct(_super, [app, plugin], EbenezerPluginSettingTab);
         _this.plugin = plugin;
         return _this;
     }

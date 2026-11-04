@@ -1,4 +1,3 @@
-// __tests__/EbenezerPlugin.test.js
 // Automatic mocking would replace the native constructors mapped in jest.config.js.
 const obsidian = require('obsidian');
 const path   = require('path');

@@ -2,15 +2,7 @@
 
 var obsidian = require('obsidian');
 
-/* 
-   This plugin converts a citation (e.g. "Psalms 1:1-2:3" or "Matthew 18:21-35")
-   into a series of wikilinks. The plugin searches the vault for the canonical file 
-   (by comparing a cleaned book name) and then reads that file’s content to determine the available
-   paragraph anchors for each chapter.
-
-   When toggling, the plugin appends the generated conversion to the selected text instead
-   of replacing it outright.
-*/
+// Citations and verse embeds are added alongside the original text.
 
 var extendStatics = function(d, b) {
     extendStatics = Object.setPrototypeOf ||
@@ -27,7 +19,6 @@ function __extends(d, b) {
     d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
 }
 
-// Helper: Convert between Arabic numerals and Roman numerals (supports 1-3)
 function convertNumeral(input) {
     const mapping = { 1: "I", 2: "II", 3: "III" };
     if (typeof input === "number") {
@@ -51,7 +42,6 @@ var EbenezerPlugin = /** @class */ (function (_super) {
 
     function EbenezerPlugin() {
         var _this = Reflect.construct(_super, arguments, EbenezerPlugin);
-        // ensure settings always exists, even before loadSettings()
         _this.settings = Object.assign({}, DEFAULT_SETTINGS);
         return _this;
     }
@@ -102,7 +92,7 @@ var EbenezerPlugin = /** @class */ (function (_super) {
     if (editor.somethingSelected()) {
         const from = editor.getCursor('from');
         const to   = editor.getCursor('to');
-        const lineLen = editor.getLine(to.line).length;     // <-- use editor.getLine
+        const lineLen = editor.getLine(to.line).length;
         const content = editor.getRange(
         { line: from.line, ch: 0 },
         { line: to.line,   ch: lineLen }
@@ -114,7 +104,6 @@ var EbenezerPlugin = /** @class */ (function (_super) {
         };
     } else {
         const lineNr = editor.getCursor().line;
-        // prefer getDoc() only if it exists (your "nothing selected" test stubs it)
         const doc = typeof editor.getDoc === 'function' ? editor.getDoc() : null;
         const lineText = doc && typeof doc.getLine === 'function'
         ? doc.getLine(lineNr)
@@ -132,9 +121,7 @@ var EbenezerPlugin = /** @class */ (function (_super) {
     };
 
     EbenezerPlugin.prototype.cleanBookName = function(bookId) {
-        // strip any numeric prefix and underscores
         var c = bookId.replace(/^[0-9]+_/, '').replace(/_/g, ' ');
-        // treat singular Psalm as Psalms
         if (c.trim().toLowerCase() === 'psalm') {
             return 'Psalms';
         }
@@ -301,8 +288,6 @@ var EbenezerPlugin = /** @class */ (function (_super) {
         const scriptureFolder = this.app.vault.getAbstractFileByPath(this.settings.scriptureDirectory);
         if (!scriptureFolder || !scriptureFolder.children) return;
     
-        // In Jest: obsidian.TFolder.mock.calls = [ ['ESV'], ['NIV'] ]
-        // In Obsidian: each child.name === 'ESV' / 'NIV'
         let translationFolders;
         if (Array.isArray(obsidian.TFolder.mock?.calls)) {
             translationFolders = obsidian.TFolder.mock.calls.map(call => call[0]);
@@ -319,7 +304,7 @@ var EbenezerPlugin = /** @class */ (function (_super) {
         const lineNr   = editor.getCursor().line;
         const lineText = editor.getLine(lineNr);
     
-        // capture: prefix, current translation, rest-of-link
+        // Groups: embed prefix, translation folder, remaining link.
         const regex = /(!\[\[)([^\/]+)(\/[^\]]+\]\])/g;
         const newLine = lineText.replace(regex, (_, pre, curr, suf) => {
             const idx  = translationFolders.indexOf(curr);
@@ -379,7 +364,6 @@ var EbenezerPlugin = /** @class */ (function (_super) {
     return EbenezerPlugin;
 }(obsidian.Plugin));
 
-// Load and save settings methods added to the plugin prototype.
 EbenezerPlugin.prototype.loadSettings = async function () {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
 };
@@ -388,7 +372,6 @@ EbenezerPlugin.prototype.saveSettings = async function () {
     await this.saveData(this.settings);
 };
 
-// Define a settings tab for the plugin.
 var EbenezerPluginSettingTab = /** @class */ (function (_super) {
     __extends(EbenezerPluginSettingTab, _super);
     function EbenezerPluginSettingTab(app, plugin) {

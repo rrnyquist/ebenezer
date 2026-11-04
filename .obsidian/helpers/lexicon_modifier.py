@@ -1,6 +1,5 @@
 import os
 
-# Configure the path here if needed
 folder_path = r"../../lexicon" 
 
 def parse_alias_from_header(line):
@@ -113,7 +112,6 @@ def process_directory(directory_path):
             print("Skipping entire subdirectory: {0}".format(current))
             continue
 
-        # Preview for the first .md in this directory (if any)
         first_md = None
         for fp in iter_markdown_files(current):
             first_md = fp
@@ -127,11 +125,9 @@ def process_directory(directory_path):
                 print("Skipping entire subdirectory: {0}".format(current))
                 continue
 
-        # Transform all .md files in this directory
         for fp in iter_markdown_files(current):
             transform_file(fp)
 
-        # Enqueue children (sorted for stable order)
         try:
             entries = sorted(os.listdir(current))
         except FileNotFoundError:
